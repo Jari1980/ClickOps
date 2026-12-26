@@ -1,4 +1,9 @@
+using ClickOps.Api.Compute;
 using ClickOps.Api.Hubs;
+using ClickOps.Contracts.Compute;
+using ClickOps.Worker;
+using ClickOps.Worker.Compute;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +12,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<
+    IComputeJobQueue,
+    ClickOps.Api.Compute.ComputeJobQueue>();
+builder.Services.AddSingleton<ComputeEngine>();
+builder.Services.AddHostedService<Worker>();
 
 var app = builder.Build();
 

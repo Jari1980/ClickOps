@@ -3,5 +3,6 @@
     <File Path=".gitignore" />
   </Folder>
   <Project Path="ClickOps.Api/ClickOps.Api.csproj" />
+  <Project Path="ClickOps.Contracts/ClickOps.Contracts.csproj" />
   <Project Path="ClickOps.Worker/ClickOps.Worker.csproj" />
 </Solution>
