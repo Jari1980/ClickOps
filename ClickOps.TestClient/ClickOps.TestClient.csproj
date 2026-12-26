@@ -11,4 +11,8 @@
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\ClickOps.Contracts\ClickOps.Contracts.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -7,10 +7,14 @@ namespace ClickOps.Api.Hubs;
 public class ComputeHub : Hub
 {
     private readonly IComputeJobQueue _queue;
+    private readonly ComputeJobStore _jobStore;
 
-    public ComputeHub(IComputeJobQueue queue)
+    public ComputeHub(
+        IComputeJobQueue queue,
+        ComputeJobStore jobStore)
     {
         _queue = queue;
+        _jobStore = jobStore;
     }
 
     public async Task StartComputation(string workload)
@@ -27,12 +31,18 @@ public class ComputeHub : Hub
             Workload = workload
         };
 
+        _jobStore.Add(job);
+
         await _queue.EnqueueAsync(job);
 
-        await Clients.Caller.SendAsync(
-            "JobQueued",
-            job.Id,
-            job.Workload
-        );
+        await Clients.All.SendAsync(
+            "JobStatusChanged",
+            new ComputeJobUpdate
+            {
+                Id = job.Id,
+                Workload = job.Workload,
+                Status = job.Status,
+                CreatedAt = job.CreatedAt
+            });
     }
 }

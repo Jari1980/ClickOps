@@ -17,6 +17,10 @@ builder.Services.AddSingleton<
     ClickOps.Api.Compute.ComputeJobQueue>();
 builder.Services.AddSingleton<ComputeEngine>();
 builder.Services.AddHostedService<Worker>();
+builder.Services.AddSingleton<ComputeJobStore>();
+builder.Services.AddSingleton<
+    IComputeJobStatusReporter,
+    ComputeJobStatusReporter>();
 
 var app = builder.Build();
 

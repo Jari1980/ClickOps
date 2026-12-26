@@ -8,15 +8,18 @@ public class Worker : BackgroundService
     private readonly ILogger<Worker> _logger;
     private readonly ComputeEngine _computeEngine;
     private readonly IComputeJobQueue _queue;
+    private readonly IComputeJobStatusReporter _statusReporter;
 
     public Worker(
         ILogger<Worker> logger,
         ComputeEngine computeEngine,
-        IComputeJobQueue queue)
+        IComputeJobQueue queue,
+        IComputeJobStatusReporter statusReporter)
     {
         _logger = logger;
         _computeEngine = computeEngine;
         _queue = queue;
+        _statusReporter = statusReporter;
     }
 
     protected override async Task ExecuteAsync(
@@ -26,9 +29,16 @@ public class Worker : BackgroundService
 
         while (!stoppingToken.IsCancellationRequested)
         {
+            ComputeJob? job = null;
+
             try
             {
-                var job = await _queue.DequeueAsync(stoppingToken);
+                job = await _queue.DequeueAsync(stoppingToken);
+
+                await _statusReporter.ReportStatusAsync(
+                    job.Id,
+                    ComputeJobStatus.Running,
+                    stoppingToken);
 
                 _logger.LogInformation(
                     "Starting job {JobId} with workload {Workload}.",
@@ -38,6 +48,11 @@ public class Worker : BackgroundService
                 await _computeEngine.RunAsync(
                     job.Workload,
                     TimeSpan.FromSeconds(10),
+                    stoppingToken);
+
+                await _statusReporter.ReportStatusAsync(
+                    job.Id,
+                    ComputeJobStatus.Completed,
                     stoppingToken);
 
                 _logger.LogInformation(
@@ -51,7 +66,28 @@ public class Worker : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error processing computation job.");
+                _logger.LogError(
+                    ex,
+                    "Error processing job {JobId}.",
+                    job?.Id);
+
+                if (job is not null)
+                {
+                    try
+                    {
+                        await _statusReporter.ReportStatusAsync(
+                            job.Id,
+                            ComputeJobStatus.Failed,
+                            stoppingToken);
+                    }
+                    catch (Exception reportException)
+                    {
+                        _logger.LogError(
+                            reportException,
+                            "Could not report failure for job {JobId}.",
+                            job.Id);
+                    }
+                }
             }
         }
 
