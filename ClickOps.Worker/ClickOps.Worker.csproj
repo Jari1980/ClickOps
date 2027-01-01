@@ -14,4 +14,8 @@
   <ItemGroup>
     <ProjectReference Include="..\ClickOps.Contracts\ClickOps.Contracts.csproj" />
   </ItemGroup>
+	<ItemGroup>
+		<Content Update="appsettings*.json"
+				 CopyToPublishDirectory="Never" />
+	</ItemGroup>
 </Project>
