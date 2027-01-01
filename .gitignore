@@ -25,6 +25,7 @@ build/
 .env
 .env.*
 !.env.example
+ClickOps.Api/appsettings.Development.json
 
 # Docker
 .docker/

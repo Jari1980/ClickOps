@@ -1,0 +1,12 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: ClickOps.Api/Dockerfile
+    container_name: clickops-api
+    ports:
+      - "5132:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: 8080
+    restart: unless-stopped

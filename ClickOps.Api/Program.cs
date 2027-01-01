@@ -3,12 +3,14 @@ using ClickOps.Api.Hubs;
 using ClickOps.Contracts.Compute;
 using ClickOps.Worker;
 using ClickOps.Worker.Compute;
+using ClickOps.Api.Messaging;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
+builder.Services.AddSingleton<MqttPublisher>();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
