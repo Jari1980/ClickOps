@@ -1,5 +1,6 @@
 using ClickOps.Contracts.Compute;
 using ClickOps.Worker.Compute;
+using ClickOps.Worker.Messaging;
 
 namespace ClickOps.Worker;
 
@@ -9,23 +10,28 @@ public class Worker : BackgroundService
     private readonly ComputeEngine _computeEngine;
     private readonly IComputeJobQueue _queue;
     private readonly IComputeJobStatusReporter _statusReporter;
+    private readonly MqttConnectionState _connectionState;
 
     public Worker(
         ILogger<Worker> logger,
         ComputeEngine computeEngine,
         IComputeJobQueue queue,
-        IComputeJobStatusReporter statusReporter)
+        IComputeJobStatusReporter statusReporter,
+        MqttConnectionState connectionState)
     {
         _logger = logger;
         _computeEngine = computeEngine;
         _queue = queue;
         _statusReporter = statusReporter;
+        _connectionState = connectionState;
     }
 
     protected override async Task ExecuteAsync(
         CancellationToken stoppingToken)
     {
         _logger.LogInformation("ClickOps Worker started.");
+
+        await _connectionState.Connected.Task.WaitAsync(stoppingToken);
 
         while (!stoppingToken.IsCancellationRequested)
         {

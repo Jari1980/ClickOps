@@ -1,4 +1,5 @@
 ﻿using ClickOps.Api.Compute;
+using ClickOps.Api.Messaging;
 using ClickOps.Contracts.Compute;
 using Microsoft.AspNetCore.SignalR;
 
@@ -6,14 +7,14 @@ namespace ClickOps.Api.Hubs;
 
 public class ComputeHub : Hub
 {
-    private readonly IComputeJobQueue _queue;
+    private readonly MqttPublisher _mqttPublisher;
     private readonly ComputeJobStore _jobStore;
 
     public ComputeHub(
-        IComputeJobQueue queue,
-        ComputeJobStore jobStore)
+    MqttPublisher mqttPublisher,
+    ComputeJobStore jobStore)
     {
-        _queue = queue;
+        _mqttPublisher = mqttPublisher;
         _jobStore = jobStore;
     }
 
@@ -33,7 +34,7 @@ public class ComputeHub : Hub
 
         _jobStore.Add(job);
 
-        await _queue.EnqueueAsync(job);
+        await _mqttPublisher.PublishJobAsync(job);
 
         await Clients.All.SendAsync(
             "JobStatusChanged",

@@ -3,25 +3,21 @@ using ClickOps.Contracts.Compute;
 
 namespace ClickOps.Worker.Compute;
 
-public class ComputeJobQueue
+public class ComputeJobQueue : IComputeJobQueue
 {
-    private readonly Channel<ComputeJob> _queue;
+    private readonly Channel<ComputeJob> _queue =
+        Channel.CreateUnbounded<ComputeJob>();
 
-    public ComputeJobQueue()
-    {
-        _queue = Channel.CreateUnbounded<ComputeJob>();
-    }
-
-    public async ValueTask EnqueueAsync(
+    public ValueTask EnqueueAsync(
         ComputeJob job,
         CancellationToken cancellationToken = default)
     {
-        await _queue.Writer.WriteAsync(job, cancellationToken);
+        return _queue.Writer.WriteAsync(job, cancellationToken);
     }
 
-    public async ValueTask<ComputeJob> DequeueAsync(
+    public ValueTask<ComputeJob> DequeueAsync(
         CancellationToken cancellationToken = default)
     {
-        return await _queue.Reader.ReadAsync(cancellationToken);
+        return _queue.Reader.ReadAsync(cancellationToken);
     }
 }
