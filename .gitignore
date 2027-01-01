@@ -12,6 +12,7 @@
 [Rr]elease/
 x64/
 x86/
+docker-build.log
 
 # .NET
 artifacts/
@@ -33,3 +34,4 @@ ClickOps.Api/appsettings.Development.json
 # OS
 .DS_Store
 Thumbs.db
+docker-build.log
